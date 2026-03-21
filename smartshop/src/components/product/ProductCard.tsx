@@ -3,6 +3,7 @@ import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import Link from "next/link";
+import { useCartStore } from "@/store/cart.store";
 type Product = {
     id: string;
     name: string;
@@ -17,15 +18,17 @@ type Product = {
 };
 
 export default function ProductCard({ product }: { product: Product }) {
+    const addToCart = useCartStore((state) => state.addToCart);
     return (
-        <Link href={`/products/${product.id}`}>
-            <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                whileHover={{ scale: 1.03 }}
-                transition={{ duration: 0.3 }}
-            >
-                <Card className="rounded-2xl shadow-md hover:shadow-lg transition">
+
+        <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            whileHover={{ scale: 1.03 }}
+            transition={{ duration: 0.3 }}
+        >
+            <Card className="rounded-2xl shadow-md hover:shadow-lg transition">
+                <Link href={`/products/${product.id}`}>
                     <CardContent className="p-4">
                         <div className="relative w-full h-48">
                             <Image
@@ -52,15 +55,24 @@ export default function ProductCard({ product }: { product: Product }) {
                             ₦{product.price.toLocaleString()}
                         </p>
                     </CardContent>
+                </Link>
+                <CardFooter className="p-4">
+                    <button
+                        onClick={() =>
+                            addToCart({
+                                id: product.id,
+                                name: product.name,
+                                price: product.price,
+                                image: product.image,
+                            })
+                        }
+                        className="w-full bg-black text-white py-2 hover:cursor-pointer rounded-xl">
+                        Add to Cart
+                    </button>
+                </CardFooter>
+            </Card>
+        </motion.div>
 
-                    <CardFooter className="p-4">
-                        <button className="w-full bg-black text-white py-2 rounded-xl">
-                            Add to Cart
-                        </button>
-                    </CardFooter>
-                </Card>
-            </motion.div>
-        </Link>
 
 
     );
